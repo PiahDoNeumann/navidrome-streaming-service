@@ -1,0 +1,48 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    user: "1000:1000"
+    restart: unless-stopped
+    expose:
+      - "4533"
+    environment:
+      TZ: America/Sao_Paulo
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_LOGLEVEL: info
+      ND_SCANSCHEDULE: "@every 30m"
+      ND_DEFAULTTHEME: "Spotify-ish"
+      ND_ENABLETRANSCODINGCONFIG: "true"
+      ND_BASEURL: "${ND_BASEURL:-}"
+      # Opcional: enriquecimento de metadados de artistas/álbuns
+      # ND_SPOTIFY_ID: "${ND_SPOTIFY_ID:-}"
+      # ND_SPOTIFY_SECRET: "${ND_SPOTIFY_SECRET:-}"
+      # ND_LASTFM_APIKEY: "${ND_LASTFM_APIKEY:-}"
+      # ND_LASTFM_SECRET: "${ND_LASTFM_SECRET:-}"
+    volumes:
+      - navidrome-data:/data
+      # Compartilha o mesmo mount FUSE do SeaweedFS usado pelo Polaris (somente leitura)
+      - /srv/mymusic/music:/music:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4533/ping"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # Opcional: interface web estilo Spotify conectada ao Navidrome.
+  # Para ativar no Dokploy, descomente o bloco abaixo e configure um segundo domínio
+  # apontando para a porta 9180 do serviço feishin.
+  # feishin:
+  #   image: ghcr.io/jeffvli/feishin:latest
+  #   restart: unless-stopped
+  #   expose:
+  #     - "9180"
+  #   environment:
+  #     SERVER_NAME: "MyMusic"
+  #     SERVER_TYPE: "navidrome"
+  #     SERVER_URL: "${NAVIDROME_PUBLIC_URL:-https://navidrome.seudominio.com}"
+  #     SERVER_LOCK: "true"
+
+volumes:
+  navidrome-data:

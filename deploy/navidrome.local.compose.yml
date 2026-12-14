@@ -1,0 +1,32 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    restart: unless-stopped
+    ports:
+      - "4533:4533"
+    environment:
+      TZ: America/Sao_Paulo
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_LOGLEVEL: info
+      ND_SCANSCHEDULE: "@every 5m"
+      ND_DEFAULTTHEME: "Spotify-ish"
+      ND_ENABLETRANSCODINGCONFIG: "true"
+      ND_BASEURL: "${ND_BASEURL:-}"
+    volumes:
+      - navidrome-local-data:/data
+      - ${LOCAL_MUSIC_DIR:-./music}:/music:ro
+
+  feishin:
+    profiles: ["feishin"]
+    image: ghcr.io/jeffvli/feishin:latest
+    restart: unless-stopped
+    ports:
+      - "9180:9180"
+    environment:
+      SERVER_NAME: "Navidrome Local"
+      SERVER_TYPE: "navidrome"
+      SERVER_URL: "http://localhost:4533"
+
+volumes:
+  navidrome-local-data:
